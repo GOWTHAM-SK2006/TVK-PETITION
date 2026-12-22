@@ -34,6 +34,24 @@ function shortDeptLabel(name: string): string {
   return firstWord.length > 11 ? `${firstWord.slice(0, 10)}…` : firstWord;
 }
 
+function shortDistrictLabel(name: string): string {
+  const map: Record<string, string> = {
+    chennai: "CHN",
+    coimbatore: "CBE",
+    madurai: "MDU",
+    tiruchirappalli: "TRY",
+    trichy: "TRY",
+    salem: "SLM",
+    tirunelveli: "TVL",
+    erode: "ERD",
+    thanjavur: "TNJ",
+  };
+  const key = name.trim().toLowerCase();
+  if (map[key]) return map[key];
+  const clean = name.trim();
+  return clean.length > 6 ? clean.slice(0, 5) + "…" : clean;
+}
+
 export function DashboardCharts({ data }: { data: DashboardSummary }) {
   const { department_workflow, by_category, monthly_trends, by_district, department_scorecard } = data.charts;
   const [selectedDept, setSelectedDept] = useState("ALL");
@@ -47,6 +65,11 @@ export function DashboardCharts({ data }: { data: DashboardSummary }) {
   const perfData = department_scorecard.map((d) => ({
     ...d,
     shortName: shortDeptLabel(d.department),
+  }));
+
+  const districtData = by_district.map((d) => ({
+    ...d,
+    shortName: shortDistrictLabel(d.district),
   }));
 
   const categoryTotal = by_category.reduce((sum, item) => sum + item.value, 0);
@@ -229,15 +252,15 @@ export function DashboardCharts({ data }: { data: DashboardSummary }) {
           <CardContent className="pt-4" style={{ height: 272 }}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
-                data={by_district}
+                data={districtData}
                 margin={{ top: 10, right: 16, left: 0, bottom: 4 }}
                 barCategoryGap="24%"
                 barGap={4}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke="#EFE9E0" vertical={false} />
                 <XAxis
-                  dataKey="district"
-                  tick={{ fontSize: 10.5, fill: "#4A413A", fontWeight: 500 }}
+                  dataKey="shortName"
+                  tick={{ fontSize: 11, fill: "#4A413A", fontWeight: 600 }}
                   axisLine={false}
                   tickLine={false}
                   interval={0}
@@ -250,7 +273,10 @@ export function DashboardCharts({ data }: { data: DashboardSummary }) {
                   tickLine={false}
                   allowDecimals={false}
                 />
-                <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #EBE3D8", fontSize: 12 }} />
+                <Tooltip
+                  labelFormatter={(_, payload) => payload?.[0]?.payload?.district || ""}
+                  contentStyle={{ borderRadius: 12, border: "1px solid #EBE3D8", fontSize: 12 }}
+                />
                 <Legend wrapperStyle={{ fontSize: 11.5, paddingTop: 10 }} iconType="square" />
                 <Bar dataKey="pending" name="Pending" fill="#FFC400" radius={[4, 4, 0, 0]} maxBarSize={26} />
                 <Bar dataKey="resolved" name="Resolved" fill="#059669" radius={[4, 4, 0, 0]} maxBarSize={26} />
