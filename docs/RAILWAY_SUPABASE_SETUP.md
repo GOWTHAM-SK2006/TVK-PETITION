@@ -62,12 +62,14 @@ git push -u origin main
 | `SUPABASE_JWT_SECRET` | `<your-jwt-secret>` |
 | `SUPABASE_STORAGE_BUCKET` | `petition-documents` |
 | `JWT_SECRET_KEY` | `<64+ char random string>` |
-| `CORS_ORIGINS` | `https://tvk-frontend.up.railway.app` *(update in Step 4 after frontend domain is generated)* |
+| `CORS_ORIGINS` | `https://${{tvk-frontend.RAILWAY_PUBLIC_DOMAIN}}` *(auto-links your frontend service once created!)* |
 | `BOOTSTRAP_ADMIN_EMAIL` | `<your-admin-email>` |
 | `BOOTSTRAP_ADMIN_PASSWORD` | `<strong-initial-password>` |
 
-4. Go to **Settings → Networking → Generate Domain** and note your backend URL (e.g. `https://tvk-backend-production.up.railway.app`).
-5. Test it in your browser:
+> **Never set `PORT=5432` in Railway Variables!** Railway manages `PORT` automatically for your FastAPI web server. If using discrete DB fields instead of `DATABASE_URL`, use `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD` (special characters like `@` are auto-URL-encoded).
+
+4. Go to **Settings → Networking → Generate Domain**.
+5. Test in your browser:
    ```
    https://<YOUR_BACKEND_DOMAIN>/api/v1/health
    ```
@@ -83,25 +85,25 @@ git push -u origin main
 
 ---
 
-## Step 4: Deploy Frontend Service on Railway
+## Step 4: Deploy Frontend Service on Railway (Auto-Linked)
 
-1. Inside the **same Railway project**, click **+ New → GitHub Repo** and select the same `tvk-makkal-sevai` repo.
+1. Inside the **same Railway project**, click **+ New → GitHub Repo** and select `GOWTHAM-SK2006/TVK-PETITION` (`main` branch).
 2. Open the new service → **Settings**:
    - **Service Name:** `tvk-frontend`
    - **Root Directory:** `frontend`
-   - **Builder:** Dockerfile (`frontend/Dockerfile` + `frontend/railway.json` are detected automatically)
+   - **Builder:** Dockerfile (`frontend/Dockerfile` + `frontend/railway.json` with `watchPatterns: ["frontend/**"]`)
    - **Healthcheck Path:** `/login`
 3. Go to **Variables** and add:
 
 | Variable | Value |
 |---|---|
-| `NEXT_PUBLIC_API_URL` | `https://<YOUR_BACKEND_DOMAIN>/api/v1` |
+| `NEXT_PUBLIC_API_URL` | `https://${{tvk-backend.RAILWAY_PUBLIC_DOMAIN}}/api/v1` |
 | `NEXT_PUBLIC_SUPABASE_URL` | `https://<REF>.supabase.co` |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `<your-anon-key>` |
 
-   > **Note:** On Next.js Docker builds, `NEXT_PUBLIC_*` values are baked into the client bundle at **build time**. If you change one later, trigger a **Redeploy**.
-4. Go to **Settings → Networking → Generate Domain** and copy the frontend URL (e.g. `https://tvk-frontend-production.up.railway.app`).
-5. **Important:** Go back to **`tvk-backend` → Variables** and set `CORS_ORIGINS` to that exact frontend URL (no trailing slash), then redeploy `tvk-backend`.
+   > **Auto-Deploy Active:** Both `tvk-backend` and `tvk-frontend` automatically redeploy whenever you push to `main`. `watchPatterns` ensures backend-only pushes only rebuild `tvk-backend`, and frontend-only pushes only rebuild `tvk-frontend`.
+   > **Note:** On Next.js Docker builds, `NEXT_PUBLIC_*` values are baked in at **build time**. If you change one later, click **Redeploy**.
+4. Go to **Settings → Networking → Generate Domain** to get your live public URL.
 
 ---
 

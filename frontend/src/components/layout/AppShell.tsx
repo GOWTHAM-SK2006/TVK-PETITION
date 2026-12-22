@@ -183,7 +183,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             className="relative p-2 rounded-lg hover:bg-white/15 transition"
             title={t("navNotifications")}
           >
-            <Bell className="h-4.5 w-4.5" />
+            <Bell className="h-[18px] w-[18px]" />
             {unreadCount > 0 && (
               <span className="absolute -top-0.5 -right-0.5 h-4 min-w-[16px] px-1 rounded-full bg-tvk-gold text-tvk-red text-[10px] font-bold flex items-center justify-center">
                 {unreadCount}
