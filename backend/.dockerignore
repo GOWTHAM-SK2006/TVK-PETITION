@@ -1,0 +1,11 @@
+.venv
+__pycache__
+*.pyc
+*.pyo
+.env
+.env.*
+*.db
+*.sqlite3
+private_storage
+.git
+.gitignore
