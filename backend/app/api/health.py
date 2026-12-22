@@ -17,8 +17,11 @@ def health_check(db: Session = Depends(get_db)):
         db.execute(text("SELECT 1"))
     except Exception as exc:
         db_status = "error"
-        db_error = str(exc)[:200]
+        db_error = str(exc)[:300]
 
+    target_host = settings.PGHOST or settings.DB_HOST or settings.host or (
+        "sqlite-local" if settings.is_sqlite else "DATABASE_URL"
+    )
     payload = {
         "status": "ok" if db_status == "connected" else "degraded",
         "service": settings.APP_NAME,
@@ -26,9 +29,10 @@ def health_check(db: Session = Depends(get_db)):
         "demo_mode": settings.DEMO_MODE and not settings.is_production,
         "database": db_status,
         "database_dialect": "sqlite" if settings.is_sqlite else "postgresql",
+        "database_host": target_host,
         "storage_backend": "supabase" if settings.supabase_storage_configured else "private_local",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    if db_error and not settings.is_production:
+    if db_error:
         payload["database_error"] = db_error
     return payload

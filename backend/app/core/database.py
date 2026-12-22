@@ -9,6 +9,7 @@ engine_kwargs: dict = {"pool_pre_ping": True, "future": True}
 if settings.is_sqlite:
     connect_args["check_same_thread"] = False
 else:
+    connect_args["connect_timeout"] = 8
     if settings.requires_ssl and "sslmode=" not in db_url:
         connect_args["sslmode"] = "require"
     # Compatible with Supabase Session Pooler (5432) and Transaction Pooler (6543)

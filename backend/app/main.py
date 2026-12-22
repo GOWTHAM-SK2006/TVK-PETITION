@@ -1,7 +1,9 @@
 import logging
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy.exc import OperationalError
 
 from app.api import (
     assignments,
@@ -21,23 +23,30 @@ from app.core.database import Base, SessionLocal, engine
 from app.middleware.security_headers import SecurityHeadersMiddleware
 from app.services.seed_service import seed_database
 
+logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("tvk.startup")
+
+DB_STARTUP_ERROR: str | None = None
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    # Use SQL migrations on Supabase PostgreSQL (set AUTO_CREATE_TABLES=false).
-    # Kept true by default for zero-config SQLite local development.
-    if settings.AUTO_CREATE_TABLES:
-        Base.metadata.create_all(bind=engine)
-    db = SessionLocal()
+    global DB_STARTUP_ERROR
+    logger.info("Connecting database dialect=%s", "sqlite" if settings.is_sqlite else "postgresql")
     try:
-        seed_database(db)
+        if settings.AUTO_CREATE_TABLES:
+            Base.metadata.create_all(bind=engine)
+        db = SessionLocal()
+        try:
+            seed_database(db)
+        finally:
+            db.close()
+        DB_STARTUP_ERROR = None
+        logger.info("Database ready and bootstrap seed verified.")
     except Exception as exc:
-        logger.warning("Startup seed skipped or deferred: %s", exc)
-        db.rollback()
-    finally:
-        db.close()
+        # Keep API server alive so /api/v1/health reports the exact DB error instead of Nginx 502!
+        DB_STARTUP_ERROR = str(exc)
+        logger.error("DATABASE STARTUP FAILED: %s", exc)
     yield
 
 
@@ -53,6 +62,22 @@ app = FastAPI(
     redoc_url="/api/redoc" if not settings.is_production else None,
     lifespan=lifespan,
 )
+
+
+@app.exception_handler(OperationalError)
+async def db_operational_error_handler(_: Request, exc: OperationalError):
+    logger.error("Database operational error: %s", exc)
+    return JSONResponse(
+        status_code=503,
+        content={
+            "detail": (
+                "Database connection failed. Check PGHOST / PGUSER / PGPASSWORD / PGDATABASE / PGPORT "
+                "(on Railway, use Supabase Session Pooler host on port 5432 if db.*.supabase.co is unreachable)."
+            ),
+            "error": str(exc.orig if hasattr(exc, "orig") else exc)[:250],
+        },
+    )
+
 
 app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(
