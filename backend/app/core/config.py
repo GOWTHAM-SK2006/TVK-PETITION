@@ -35,7 +35,7 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 480
 
     LOCAL_STORAGE_DIR: str = "./private_storage"
-    CORS_ORIGINS: str = "http://localhost:3000"
+    CORS_ORIGINS: str = "https://tvk-petition-production.up.railway.app,http://localhost:3000"
     MAX_UPLOAD_SIZE_MB: int = 15
 
     BOOTSTRAP_ADMIN_EMAIL: str = "admin@tvkmakkalsevai.local"
