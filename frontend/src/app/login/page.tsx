@@ -100,16 +100,19 @@ export default function LoginPage() {
           }}
         />
 
-        {/* Subtle sunlit atmospheric haze & optional official flag artwork on right of hero */}
+        {/* Official TVK Flag (unmodified, exact 3:2 ratio) showcased cleanly on right side of hero */}
         {flagHeroOk && (
-          <div className="pointer-events-none hidden md:flex items-center justify-end absolute right-[10%] top-[24%] w-[44%] h-[44%] opacity-90 drop-shadow-[0_22px_38px_rgba(0,0,0,0.45)]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/tvk-flag.png"
-              alt="TVK Official Flag"
-              className="w-full h-full object-contain -rotate-2 rounded-lg"
-              onError={() => setFlagHeroOk(false)}
-            />
+          <div className="pointer-events-none hidden md:flex items-center justify-end absolute right-[13%] top-[30%] w-[36%] max-w-[340px]">
+            <div className="w-full aspect-[3/2] rounded-xl overflow-hidden border-2 border-[#FFC400]/65 shadow-[0_24px_60px_rgba(0,0,0,0.52)] bg-[#A90000] -rotate-2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/tvk-flag.png"
+                alt="TVK Official Flag"
+                className="w-full h-full object-contain block select-none"
+                draggable={false}
+                onError={() => setFlagHeroOk(false)}
+              />
+            </div>
           </div>
         )}
         {!flagHeroOk && (

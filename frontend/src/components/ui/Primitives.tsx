@@ -5,7 +5,7 @@ export function Card({ className, children, ...props }: React.HTMLAttributes<HTM
   return (
     <div
       className={cn(
-        "rounded-2xl bg-white border border-tvk-border shadow-card transition-shadow duration-200",
+        "rounded-2xl bg-white/95 backdrop-blur-[2px] border border-[#E6DFD5] shadow-[0_4px_20px_rgba(51,30,20,0.055)] hover:shadow-[0_10px_28px_rgba(169,0,0,0.075)] transition-all duration-200",
         className
       )}
       {...props}
@@ -66,17 +66,18 @@ export function StatCard({
     <div
       onClick={onClick}
       className={cn(
-        "rounded-2xl bg-white border border-tvk-border p-4 shadow-card hover:shadow-card-hover transition-all duration-200",
+        "group rounded-2xl bg-white border border-[#E6DFD5] p-4 sm:p-5 shadow-[0_4px_18px_rgba(51,30,20,0.05)] hover:shadow-[0_12px_30px_rgba(169,0,0,0.10)] hover:border-[#FFC400]/70 transition-all duration-200 relative overflow-hidden",
         onClick && "cursor-pointer hover:-translate-y-0.5"
       )}
     >
+      <div className="pointer-events-none absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#A90000]/0 via-[#FFC400]/0 to-[#A90000]/0 group-hover:from-[#A90000] group-hover:via-[#FFC400] group-hover:to-[#A90000] transition-all duration-300" />
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-xs font-medium text-tvk-muted truncate">{label}</p>
-          <p className="mt-1.5 text-2xl font-bold text-tvk-text tracking-tight">{value}</p>
+          <p className="text-xs font-semibold text-tvk-muted truncate">{label}</p>
+          <p className="mt-1.5 text-2xl sm:text-[1.7rem] font-extrabold text-[#231E1A] tracking-tight">{value}</p>
           {sublabel && <p className="mt-1 text-[11px] text-tvk-muted truncate">{sublabel}</p>}
         </div>
-        <div className={cn("h-10 w-10 rounded-xl flex items-center justify-center border shrink-0", accentMap[accent])}>
+        <div className={cn("h-10 w-10 rounded-xl flex items-center justify-center border shrink-0 shadow-sm", accentMap[accent])}>
           {icon}
         </div>
       </div>

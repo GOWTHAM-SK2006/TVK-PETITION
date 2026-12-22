@@ -4,19 +4,37 @@
 
 :root {
   --tvk-red: #a90000;
+  --tvk-red-deep: #7f0000;
   --tvk-gold: #ffc400;
-  --tvk-bg: #f7f5f0;
+  --tvk-bg: #f7f4ee;
   --tvk-surface: #ffffff;
-  --tvk-text: #333333;
+  --tvk-text: #2a2420;
+  --tvk-border: #e6dfd5;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  scroll-behavior: smooth;
 }
 
 body {
   background-color: var(--tvk-bg);
+  background-image:
+    radial-gradient(circle at 96% 4%, rgba(255, 196, 0, 0.08), transparent 28%),
+    radial-gradient(circle at 2% 96%, rgba(169, 0, 0, 0.045), transparent 30%);
+  background-attachment: fixed;
   color: var(--tvk-text);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
-/* Smooth scrollbars */
+/* Razor-sharp rendering on Retina / 2K / 4K displays */
+img {
+  image-rendering: -webkit-optimize-contrast;
+}
+
+/* Refined enterprise scrollbars */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
@@ -25,15 +43,27 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #d6cec3;
+  background: #d3c9bc;
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #b9ae9f;
+  background: #b5a795;
+}
+
+/* Crisp subtle selection highlight in TVK palette */
+::selection {
+  background: rgba(255, 196, 0, 0.35);
+  color: #4a1200;
+}
+
+/* Clean table readability across all management pages */
+table thead th {
+  letter-spacing: 0.02em;
 }
 
 @media print {
   body {
     background: #ffffff !important;
+    background-image: none !important;
   }
 }

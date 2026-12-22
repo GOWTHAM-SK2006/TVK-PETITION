@@ -4,22 +4,29 @@ import React, { useState } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Displays the official TVK flag artwork when placed at `/public/tvk-flag.png`.
- * Never creates or alters any political emblem — falls back to a clean official
- * colour-band mark (#A90000 / #FFC400 / #A90000) with typography only.
+ * Displays the official unmodified TVK flag artwork (`/tvk-flag.png`, exact 3:2 ratio)
+ * without cropping, stretching, or altering the emblem.
  */
 export function BrandMark({ size = "md", className }: { size?: "sm" | "md" | "lg"; className?: string }) {
   const [imgFailed, setImgFailed] = useState(false);
-  const dims = size === "sm" ? "h-8 w-12" : size === "lg" ? "h-12 w-20" : "h-9 w-14";
+  // Exact 3:2 aspect ratio matching official flag dimensions (2400x1600)
+  const dims = size === "sm" ? "h-8 w-12" : size === "lg" ? "h-12 w-[72px]" : "h-10 w-[60px]";
 
   if (!imgFailed) {
     return (
-      <div className={cn("relative rounded-md overflow-hidden border border-white/30 bg-white/10 shrink-0 flex items-center justify-center", dims, className)}>
+      <div
+        className={cn(
+          "relative rounded-lg overflow-hidden border border-[#FFC400]/55 bg-[#A90000] shrink-0 shadow-[0_2px_10px_rgba(0,0,0,0.22)]",
+          dims,
+          className
+        )}
+      >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/tvk-flag.png"
           alt="TVK Official Flag"
-          className="h-full w-full object-contain"
+          className="h-full w-full object-contain block select-none"
+          draggable={false}
           onError={() => setImgFailed(true)}
         />
       </div>
@@ -29,14 +36,14 @@ export function BrandMark({ size = "md", className }: { size?: "sm" | "md" | "lg
   return (
     <div
       className={cn(
-        "rounded-md overflow-hidden border border-white/40 shrink-0 flex flex-col shadow-sm",
+        "rounded-lg overflow-hidden border border-white/40 shrink-0 flex flex-col shadow-sm",
         dims,
         className
       )}
       aria-label="TVK Makkal Sevai Brand Colors"
     >
       <div className="flex-1 bg-tvk-red" />
-      <div className="flex-[1.3] bg-tvk-gold flex items-center justify-center">
+      <div className="flex-1 bg-tvk-gold flex items-center justify-center">
         <span className="text-[9px] font-extrabold tracking-widest text-tvk-red leading-none">TVK</span>
       </div>
       <div className="flex-1 bg-tvk-red" />

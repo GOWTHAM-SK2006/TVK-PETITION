@@ -128,7 +128,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-tvk-bg flex flex-col">
       {/* Official TVK Red Top Navigation Header */}
-      <header className="sticky top-0 z-40 h-16 bg-tvk-red text-white border-b-4 border-tvk-gold shadow-md flex items-center justify-between px-4 lg:px-6 print:hidden">
+      <header className="sticky top-0 z-40 h-16 bg-gradient-to-r from-[#8A0000] via-[#A90000] to-[#8A0000] text-white border-b-4 border-tvk-gold shadow-[0_6px_22px_rgba(90,0,0,0.22)] flex items-center justify-between px-4 lg:px-7 print:hidden">
         <div className="flex items-center gap-3">
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
@@ -237,8 +237,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         )}
 
-        {/* Main White / Warm-White Content Surface */}
-        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-7 max-w-[1600px] w-full mx-auto">
+        {/* Main White / Warm-White Content Surface (optimized for laptop → 4K monitors) */}
+        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-[1920px] w-full mx-auto">
+          {/* Official Print Letterhead (shown only when printing petitions/reports) */}
+          <div className="hidden print:flex items-center gap-4 pb-4 mb-5 border-b-2 border-[#A90000]">
+            <BrandMark size="md" />
+            <div>
+              <h1 className="text-lg font-extrabold text-[#A90000] leading-tight">TVK Makkal Sevai — மக்கள் சேவை</h1>
+              <p className="text-xs text-[#555555]">Enterprise Petition & Grievance Management System</p>
+            </div>
+          </div>
           {children}
         </main>
       </div>
