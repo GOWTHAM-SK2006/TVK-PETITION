@@ -11,6 +11,7 @@ interface AuthContextValue {
   loading: boolean;
   demoMode: boolean;
   login: (identifier: string, password: string) => Promise<UserSummary>;
+  quickEnter: () => Promise<UserSummary>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
   demoSwitchRole: (role: RoleCode) => Promise<void>;
@@ -21,6 +22,9 @@ const AuthContext = createContext<AuthContextValue>({
   loading: true,
   demoMode: false,
   login: async () => {
+    throw new Error("AuthProvider not initialized");
+  },
+  quickEnter: async () => {
     throw new Error("AuthProvider not initialized");
   },
   logout: async () => {},
@@ -70,6 +74,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return res.data.user;
   };
 
+  const quickEnter = async () => {
+    const res = await api.post("/auth/quick-enter");
+    window.localStorage.setItem(TOKEN_KEY, res.data.access_token);
+    setUser(res.data.user);
+    setDemoMode(Boolean(res.data.demo_mode));
+    const dest = ROLE_DASHBOARD_PATH[res.data.user.primary_role_code as RoleCode] || "/dashboard";
+    router.push(dest);
+    return res.data.user;
+  };
+
   const logout = async () => {
     try {
       await api.post("/auth/logout");
@@ -90,7 +104,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, demoMode, login, logout, refreshUser: fetchMe, demoSwitchRole }}>
+    <AuthContext.Provider value={{ user, loading, demoMode, login, quickEnter, logout, refreshUser: fetchMe, demoSwitchRole }}>
       {children}
     </AuthContext.Provider>
   );

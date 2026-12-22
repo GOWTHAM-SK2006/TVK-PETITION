@@ -1,18 +1,13 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import {
   ArrowRight,
   ChevronDown,
-  Eye,
-  EyeOff,
   FileText,
   Globe,
   Languages,
   Layers,
-  Lock,
-  Mail,
   ShieldAlert,
   Users,
 } from "lucide-react";
@@ -22,23 +17,19 @@ import { useLanguage } from "@/lib/i18n";
 import { BrandMark } from "@/components/ui/BrandMark";
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { quickEnter } = useAuth();
   const { lang, toggleLang, t } = useLanguage();
-  const [identifier, setIdentifier] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [flagStage, setFlagStage] = useState<"jpg" | "png" | "hidden">("jpg");
 
-  const onSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleEnter = async () => {
     setError(null);
     setLoading(true);
     try {
-      await login(identifier, password);
+      await quickEnter();
     } catch (err) {
-      setError(getApiErrorMessage(err, "Invalid credentials"));
+      setError(getApiErrorMessage(err, "Unable to enter dashboard"));
     } finally {
       setLoading(false);
     }
@@ -272,12 +263,12 @@ export default function LoginPage() {
                 </div>
                 <div className="pt-0.5 min-w-0">
                   <h3 className="text-[clamp(1.2rem,5vw,1.65rem)] font-extrabold text-[#1F1A17] tracking-tight leading-tight">
-                    {t("signIn")}
+                    {t("appName")}
                   </h3>
                   <p className="text-[clamp(0.68rem,2.6vw,0.78rem)] text-[#6B6560] mt-0.5 sm:mt-1 leading-snug break-words">
                     {lang === "ta"
-                      ? "உங்கள் அங்கீகரிக்கப்பட்ட பயனர்பெயர் அல்லது மின்னஞ்சல் மூலம் உள்நுழைக."
-                      : "Sign in with your authorized username or official email."}
+                      ? "டாஷ்போர்டுக்குள் செல்ல கீழே உள்ள பொத்தானை அழுத்தவும்."
+                      : "Click below to enter the dashboard directly."}
                   </p>
                 </div>
               </div>
@@ -289,82 +280,21 @@ export default function LoginPage() {
                 </div>
               )}
 
-              <form onSubmit={onSubmit} className="space-y-3.5 sm:space-y-4">
-                <div>
-                  <label
-                    htmlFor="login-identifier"
-                    className="block text-xs font-bold text-[#2E2723] mb-1.5"
-                  >
-                    {lang === "ta" ? "பயனர்பெயர் அல்லது மின்னஞ்சல்" : "Username or Email"}
-                  </label>
-                  <div className="relative">
-                    <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#7D756E] pointer-events-none" />
-                    <input
-                      id="login-identifier"
-                      type="text"
-                      required
-                      autoComplete="username"
-                      value={identifier}
-                      onChange={(e) => setIdentifier(e.target.value)}
-                      placeholder="admin@tvk.com"
-                      className="w-full min-w-0 rounded-xl border border-[#DDD5C9] bg-white pl-10 pr-3.5 py-2.5 sm:py-3 min-h-[44px] text-base sm:text-sm text-[#2A2420] placeholder:text-[#A39B93] focus:border-[#A90000] focus:outline-none focus:ring-2 focus:ring-[#A90000]/15 transition"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <label
-                      htmlFor="login-password"
-                      className="text-xs font-bold text-[#2E2723]"
-                    >
-                      {lang === "ta" ? "கடவுச்சொல்" : "Password"}
-                    </label>
-                    <Link
-                      href="/forgot-password"
-                      className="text-[11px] sm:text-xs font-bold text-[#A90000] hover:underline whitespace-nowrap"
-                    >
-                      {t("forgotPassword")}
-                    </Link>
-                  </div>
-                  <div className="relative">
-                    <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#7D756E] pointer-events-none" />
-                    <input
-                      id="login-password"
-                      type={showPassword ? "text" : "password"}
-                      required
-                      autoComplete="current-password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="••••••••"
-                      className="w-full min-w-0 rounded-xl border border-[#DDD5C9] bg-white pl-10 pr-11 py-2.5 sm:py-3 min-h-[44px] text-base sm:text-sm text-[#2A2420] placeholder:text-[#A39B93] focus:border-[#A90000] focus:outline-none focus:ring-2 focus:ring-[#A90000]/15 transition"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((v) => !v)}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 text-[#8A827A] hover:text-[#A90000] p-2 min-w-[36px] min-h-[36px] flex items-center justify-center"
-                      aria-label={showPassword ? "Hide password" : "Show password"}
-                    >
-                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="group w-full mt-1.5 inline-flex items-center justify-center gap-2 rounded-xl bg-[#A90000] hover:bg-[#840000] active:scale-[0.99] text-white font-bold text-sm py-3 sm:py-3.5 px-5 min-h-[46px] shadow-[0_8px_20px_rgba(169,0,0,0.28)] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
-                >
-                  {loading ? (
-                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                  ) : (
-                    <>
-                      <span>{t("signIn")}</span>
-                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                    </>
-                  )}
-                </button>
-              </form>
+              <button
+                type="button"
+                onClick={handleEnter}
+                disabled={loading}
+                className="group w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#A90000] hover:bg-[#840000] active:scale-[0.99] text-white font-bold text-sm sm:text-base py-3.5 sm:py-4 px-5 min-h-[50px] shadow-[0_10px_24px_rgba(169,0,0,0.28)] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                {loading ? (
+                  <span className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                ) : (
+                  <>
+                    <span>{t("signIn")}</span>
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </>
+                )}
+              </button>
             </div>
           </div>
         </section>

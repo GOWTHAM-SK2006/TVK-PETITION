@@ -88,6 +88,55 @@ def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)
     )
 
 
+@router.get("/config")
+def auth_config():
+    return {
+        "allow_quick_enter": bool(settings.ALLOW_QUICK_ENTER),
+        "demo_mode": settings.DEMO_MODE and not settings.is_production,
+    }
+
+
+@router.post("/quick-enter", response_model=TokenResponse)
+def quick_enter(request: Request, db: Session = Depends(get_db)):
+    """
+    One-click dashboard entry when ALLOW_QUICK_ENTER=true (default for preview/demo).
+    Set ALLOW_QUICK_ENTER=false in Railway Variables before storing real citizen data.
+    Never exposes raw credentials to frontend JavaScript.
+    """
+    if not settings.ALLOW_QUICK_ENTER:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Quick enter is disabled. Please sign in with your email and password.",
+        )
+    user = (
+        db.query(User)
+        .filter(
+            User.deleted_at.is_(None),
+            User.is_active.is_(True),
+            User.primary_role_code == "SUPER_ADMIN",
+        )
+        .first()
+    )
+    if not user:
+        user = (
+            db.query(User)
+            .filter(User.deleted_at.is_(None), User.is_active.is_(True))
+            .first()
+        )
+    if not user:
+        raise HTTPException(status_code=404, detail="No active account available")
+
+    user.last_login_at = datetime.now(timezone.utc)
+    log_audit(db, action="USER_QUICK_ENTER", entity_type="user", user=user, entity_id=user.id, request=request, is_demo=user.is_demo)
+    db.commit()
+    db.refresh(user)
+    return TokenResponse(
+        access_token=create_access_token(user),
+        user=serialize_user(user),
+        demo_mode=settings.DEMO_MODE and not settings.is_production,
+    )
+
+
 @router.post("/logout", response_model=MessageResponse)
 def logout(request: Request, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     log_audit(db, action="USER_LOGOUT", entity_type="user", user=current_user, entity_id=current_user.id, request=request)

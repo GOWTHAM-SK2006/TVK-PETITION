@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     APP_NAME: str = "TVK Makkal Sevai API"
     ENVIRONMENT: str = "development"
     DEMO_MODE: bool = False
+    ALLOW_QUICK_ENTER: bool = True
     API_PREFIX: str = "/api/v1"
 
     DATABASE_URL: str = ""
