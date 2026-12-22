@@ -9,13 +9,11 @@ import {
   EyeOff,
   FileText,
   Globe,
-  Info,
   Languages,
   Layers,
   Lock,
   Mail,
   ShieldAlert,
-  ShieldCheck,
   Users,
 } from "lucide-react";
 import { getApiErrorMessage } from "@/lib/api";
@@ -173,13 +171,6 @@ export default function LoginPage() {
               {/* Mobile/Tablet Hero Row: Headline on left + Official Flag on right */}
               <div className="flex items-center justify-between gap-3 sm:gap-5">
                 <div className="min-w-0 flex-1 space-y-2 sm:space-y-3">
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-[#FFC400] text-[#4A1200] text-[clamp(0.56rem,2.2vw,0.7rem)] font-extrabold tracking-wider uppercase shadow-md max-w-full">
-                    <ShieldCheck className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0" />
-                    <span className="truncate">
-                      {lang === "ta" ? "அங்கீகரிக்கப்பட்ட பணியாளர்கள்" : "Authorized Personnel Only"}
-                    </span>
-                  </span>
-
                   <h2 className="login-hero-heading font-extrabold tracking-tight drop-shadow-sm break-words">
                     {lang === "ta" ? (
                       <>
@@ -374,23 +365,6 @@ export default function LoginPage() {
                   )}
                 </button>
               </form>
-
-              {/* Amber Physical Letter Workflow Notice inside the card */}
-              <div className="mt-4 sm:mt-5 rounded-xl sm:rounded-2xl bg-[#FFF8E6] border border-[#F5E0A0] p-3 sm:p-3.5 flex items-start gap-2.5 sm:gap-3">
-                <div className="h-5 w-5 sm:h-6 sm:w-6 rounded-full bg-[#FFC400] text-[#5B2E00] flex items-center justify-center shrink-0 mt-0.5">
-                  <Info className="h-3 w-3 sm:h-3.5 sm:w-3.5 stroke-[2.5]" />
-                </div>
-                <div className="text-[clamp(0.66rem,2.5vw,0.73rem)] leading-snug sm:leading-relaxed text-[#4E3E1F] min-w-0 break-words">
-                  <p className="font-bold text-[#3D2E10] mb-0.5">
-                    {lang === "ta" ? "அறிவிப்பு — நேரில் மனு செயல்முறை" : "Notice — Physical Letter Workflow"}
-                  </p>
-                  <p>
-                    {lang === "ta"
-                      ? "குடிமக்கள் இங்கு தாங்களாக பதிவு செய்ய முடியாது. அங்கீகரிக்கப்பட்ட பணியாளர்கள் மட்டுமே மனுக்களை பதிவேற்ற முடியும்."
-                      : "Citizens do not self-register here. Authorized staff log in to digitize scanned physical letters and route them through approved workflows."}
-                  </p>
-                </div>
-              </div>
             </div>
           </div>
         </section>
