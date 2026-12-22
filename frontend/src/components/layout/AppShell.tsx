@@ -241,17 +241,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* Desktop Warm-White Sidebar with Subtle Crimson/Gold Bottom Wave */}
         <aside className="hidden lg:flex w-60 xl:w-64 bg-[#FDFBF8] border-r border-[#E8E0D5] flex-col shrink-0 sticky top-16 h-[calc(100vh-4rem)] overflow-hidden print:hidden">
           {renderSidebarLinks()}
-          <div className="relative pt-8 pb-3 px-4 overflow-hidden border-t border-[#EEE7DC]">
+          <div className="relative pt-10 pb-2 px-4 overflow-hidden border-t border-[#EEE7DC]">
             <svg
               className="pointer-events-none absolute inset-x-0 bottom-0 h-14 w-full"
               viewBox="0 0 260 60"
               preserveAspectRatio="none"
               aria-hidden="true"
             >
-              <path d="M0,34 C75,8 160,54 260,24 L260,60 L0,60 Z" fill="#A90000" />
-              <path d="M0,42 C70,18 165,58 260,34 L260,40 C165,64 70,24 0,48 Z" fill="#FFC400" opacity="0.95" />
+              <path d="M0,26 C75,6 160,42 260,18 L260,60 L0,60 Z" fill="#A90000" />
+              <path d="M0,32 C70,12 165,46 260,24 L260,29 C165,51 70,17 0,37 Z" fill="#FFC400" opacity="0.95" />
             </svg>
-            <p className="relative z-10 text-[9.5px] font-medium text-white/90 drop-shadow-sm">
+            <p className="relative z-10 text-[9.5px] font-semibold text-white/95 drop-shadow-sm">
               TVK Makkal Sevai · Staff Portal
             </p>
           </div>

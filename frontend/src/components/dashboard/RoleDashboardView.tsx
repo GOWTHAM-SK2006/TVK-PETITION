@@ -58,31 +58,31 @@ export function RoleDashboardView({
   const pctOf = (n: number) => (k.total > 0 ? `${Math.round((n / k.total) * 100)}%` : "0%");
 
   return (
-    <div className="space-y-5">
-      {/* Executive Welcome Hero Banner */}
+    <div className="space-y-4">
+      {/* Compact Executive Welcome Banner */}
       <div
-        className="relative rounded-2xl overflow-hidden text-white shadow-[0_10px_28px_rgba(120,0,0,0.22)] px-5 py-5 sm:px-7 sm:py-6 flex items-center justify-between gap-6"
+        className="relative rounded-xl overflow-hidden text-white shadow-[0_6px_18px_rgba(120,0,0,0.18)] px-4 py-2.5 sm:px-5 sm:py-3 flex items-center justify-between gap-4"
         style={{
           background:
-            "radial-gradient(circle at 76% 50%, rgba(255, 180, 0, 0.34) 0%, rgba(169, 0, 0, 0.92) 48%, rgba(112, 0, 0, 1) 100%)",
+            "radial-gradient(circle at 82% 50%, rgba(255, 180, 0, 0.34) 0%, rgba(169, 0, 0, 0.94) 50%, rgba(112, 0, 0, 1) 100%)",
         }}
       >
-        <div className="relative z-10 flex items-stretch gap-3.5 min-w-0 max-w-2xl">
-          <div className="w-1 rounded-full bg-[#FFC400] shrink-0" />
+        <div className="relative z-10 flex items-center gap-3 min-w-0">
+          <div className="w-1 h-9 rounded-full bg-[#FFC400] shrink-0" />
           <div className="min-w-0">
-            <h2 className="text-lg sm:text-2xl font-extrabold tracking-tight leading-tight truncate">
+            <h2 className="text-base sm:text-lg font-extrabold tracking-tight leading-snug truncate">
               Welcome back, {user ? t(`role_${user.primary_role_code}`) : "Admin"}
             </h2>
-            <p className="text-xs sm:text-[13px] text-white/90 mt-1 leading-relaxed line-clamp-2">
+            <p className="text-[11px] sm:text-xs text-white/88 leading-tight truncate">
               {subtitle}
             </p>
           </div>
         </div>
 
-        {/* Official unmodified TVK Flag accent on right side of banner */}
+        {/* Compact official TVK Flag badge (exact 3:2 ratio) */}
         {bannerFlag !== "hidden" && (
-          <div className="hidden sm:flex items-center justify-end shrink-0 relative z-10 pr-2">
-            <div className="w-36 md:w-44 aspect-[3/2] rounded-xl overflow-hidden border-2 border-[#FFC400]/75 shadow-[0_14px_32px_rgba(0,0,0,0.42)] bg-[#A90000] -rotate-2">
+          <div className="hidden sm:flex items-center justify-end shrink-0 relative z-10">
+            <div className="w-16 md:w-20 aspect-[3/2] rounded-lg overflow-hidden border border-[#FFC400]/80 shadow-md bg-[#A90000]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={bannerFlag === "jpg" ? "/tvk-flag.jpg" : "/tvk-flag.png"}
