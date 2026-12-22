@@ -282,7 +282,7 @@ export default function LoginPage() {
                     autoComplete="username"
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
-                    placeholder="admin@tvkmakkalsevai.local"
+                    placeholder="admin@tvk.com"
                     className="w-full min-w-0 rounded-xl border border-[#DDD5C9] bg-white pl-10 pr-3.5 py-2.5 sm:py-3 text-base sm:text-sm text-[#2A2420] placeholder:text-[#A39B93] focus:border-[#A90000] focus:outline-none focus:ring-2 focus:ring-[#A90000]/15 transition"
                   />
                 </div>

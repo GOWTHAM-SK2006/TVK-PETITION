@@ -52,8 +52,8 @@ class Settings(BaseSettings):
     CORS_ORIGINS: str = "https://tvk-petition-production.up.railway.app,http://localhost:3000"
     MAX_UPLOAD_SIZE_MB: int = 15
 
-    BOOTSTRAP_ADMIN_EMAIL: str = "admin@tvkmakkalsevai.local"
-    BOOTSTRAP_ADMIN_PASSWORD: str = "ChangeMe@2026!"
+    BOOTSTRAP_ADMIN_EMAIL: str = "admin@tvk.com"
+    BOOTSTRAP_ADMIN_PASSWORD: str = "vijayanna@123"
 
     @property
     def normalized_database_url(self) -> str:

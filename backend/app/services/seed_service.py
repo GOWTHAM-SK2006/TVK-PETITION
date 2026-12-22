@@ -77,21 +77,28 @@ def seed_database(db: Session) -> None:
             db.add(SystemSetting(key=k, value=v, category=cat, description=desc))
     db.flush()
 
-    # 4. Super Admin bootstrap account
-    admin = db.query(User).filter(User.email == settings.BOOTSTRAP_ADMIN_EMAIL).first()
+    # 4. Super Admin bootstrap account (also upgrades legacy default email if present)
+    admin = db.query(User).filter(User.email == settings.BOOTSTRAP_ADMIN_EMAIL.lower()).first()
     if not admin:
-        admin = User(
-            username="superadmin",
-            email=settings.BOOTSTRAP_ADMIN_EMAIL,
-            password_hash=hash_password(settings.BOOTSTRAP_ADMIN_PASSWORD),
-            full_name="System Administrator",
-            full_name_ta="கணினி நிர்வாகி",
-            designation="Super Administrator",
-            primary_role_code=ROLE_SUPER_ADMIN,
-            is_active=True,
-            is_demo=settings.DEMO_MODE,
-        )
-        db.add(admin)
+        legacy_admin = db.query(User).filter(User.username == "superadmin").first()
+        if legacy_admin and legacy_admin.email == "admin@tvkmakkalsevai.local":
+            legacy_admin.email = settings.BOOTSTRAP_ADMIN_EMAIL.lower()
+            legacy_admin.password_hash = hash_password(settings.BOOTSTRAP_ADMIN_PASSWORD)
+            legacy_admin.is_active = True
+            admin = legacy_admin
+        else:
+            admin = User(
+                username="superadmin",
+                email=settings.BOOTSTRAP_ADMIN_EMAIL.lower(),
+                password_hash=hash_password(settings.BOOTSTRAP_ADMIN_PASSWORD),
+                full_name="System Administrator",
+                full_name_ta="கணினி நிர்வாகி",
+                designation="Super Administrator",
+                primary_role_code=ROLE_SUPER_ADMIN,
+                is_active=True,
+                is_demo=settings.DEMO_MODE,
+            )
+            db.add(admin)
         db.flush()
 
     # Only seed synthetic DEMO dataset when DEMO_MODE is explicitly enabled
