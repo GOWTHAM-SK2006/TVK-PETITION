@@ -13,13 +13,21 @@ class Settings(BaseSettings):
     API_PREFIX: str = "/api/v1"
 
     DATABASE_URL: str = ""
-    # Optional discrete DB vars (auto-URL-encoded when DATABASE_URL is empty)
-    # NOTE: Never set Railway's HTTP `PORT` to 5432; use `DB_PORT` instead.
+
+    # Standard DB variables (DB_*)
     DB_HOST: str = ""
     DB_PORT: str = "5432"
     DB_NAME: str = "postgres"
     DB_USER: str = "postgres"
     DB_PASSWORD: str = ""
+
+    # Exact 5 Supabase/Railway variables supported directly out of the box:
+    # `database`, `host`, `password`, `PORT`, `user`
+    database: str = ""
+    host: str = ""
+    user: str = ""
+    password: str = ""
+    PORT: str = ""
 
     AUTO_CREATE_TABLES: bool = True
     DB_SSL_REQUIRE: bool = False
@@ -45,13 +53,11 @@ class Settings(BaseSettings):
     def normalized_database_url(self) -> str:
         raw = self.DATABASE_URL.strip()
         if raw:
-            # Normalize scheme for SQLAlchemy 2.x
             if raw.startswith("postgres://"):
                 raw = "postgresql+psycopg2://" + raw[len("postgres://"):]
             elif raw.startswith("postgresql://") and not raw.startswith("postgresql+"):
                 raw = "postgresql+psycopg2://" + raw[len("postgresql://"):]
 
-            # Gracefully URL-encode unescaped '@' inside password if user pasted raw password
             if "://" in raw:
                 scheme, rest = raw.split("://", 1)
                 if "/" in rest:
@@ -62,14 +68,23 @@ class Settings(BaseSettings):
                 if authority.count("@") > 1:
                     creds, hostport = authority.rsplit("@", 1)
                     if ":" in creds:
-                        user, pwd = creds.split(":", 1)
-                        raw = f"{scheme}://{quote_plus(user)}:{quote_plus(pwd)}@{hostport}{path}"
+                        u, p = creds.split(":", 1)
+                        raw = f"{scheme}://{quote_plus(u)}:{quote_plus(p)}@{hostport}{path}"
             return raw
 
-        if self.DB_HOST and self.DB_PASSWORD:
-            user = quote_plus(self.DB_USER)
-            pwd = quote_plus(self.DB_PASSWORD)
-            return f"postgresql+psycopg2://{user}:{pwd}@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
+        # Support BOTH DB_* and lowercase `host`/`user`/`password`/`database`/`PORT`
+        db_host = (self.DB_HOST or self.host).strip()
+        db_user = (self.DB_USER or self.user or "postgres").strip()
+        db_pass = self.DB_PASSWORD or self.password
+        db_name = (self.DB_NAME if self.DB_HOST else (self.database or self.DB_NAME or "postgres")).strip()
+        db_port = self.DB_PORT.strip() if self.DB_PORT else ""
+        if not db_port and self.PORT in {"5432", "6543"}:
+            db_port = self.PORT
+        if not db_port:
+            db_port = "5432"
+
+        if db_host and db_pass:
+            return f"postgresql+psycopg2://{quote_plus(db_user)}:{quote_plus(db_pass)}@{db_host}:{db_port}/{db_name}"
 
         return "sqlite:///./tvk_dev.db"
 
@@ -80,7 +95,6 @@ class Settings(BaseSettings):
             cleaned = o.strip().rstrip("/")
             if cleaned:
                 origins.append(cleaned)
-                # Ensure https:// prefix if user passed bare RAILWAY_PUBLIC_DOMAIN
                 if not cleaned.startswith("http://") and not cleaned.startswith("https://"):
                     origins.append(f"https://{cleaned}")
         return list(dict.fromkeys(origins))

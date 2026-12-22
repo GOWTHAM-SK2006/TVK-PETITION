@@ -1,5 +1,5 @@
 server {
-    listen ${PORT} default_server;
+    listen ${NGINX_PORT} default_server;
     server_name _;
 
     # Support scanned original PDF/image uploads up to 15 MB (+ multipart overhead)
