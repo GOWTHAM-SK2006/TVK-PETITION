@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
   ArrowRight,
-  BarChart3,
   Building2,
   CheckCircle2,
   Clock,
@@ -43,7 +42,6 @@ export function RoleDashboardView({
   const router = useRouter();
   const [data, setData] = useState<DashboardSummary | null>(null);
   const [loading, setLoading] = useState(true);
-  const [bannerFlag, setBannerFlag] = useState<"jpg" | "png" | "hidden">("jpg");
 
   useEffect(() => {
     api
@@ -58,59 +56,33 @@ export function RoleDashboardView({
   const pctOf = (n: number) => (k.total > 0 ? `${Math.round((n / k.total) * 100)}%` : "0%");
 
   return (
-    <div className="space-y-4">
-      {/* Compact Executive Welcome Banner */}
-      <div
-        className="relative rounded-xl overflow-hidden text-white shadow-[0_6px_18px_rgba(120,0,0,0.18)] px-4 py-2.5 sm:px-5 sm:py-3 flex items-center justify-between gap-4"
-        style={{
-          background:
-            "radial-gradient(circle at 82% 50%, rgba(255, 180, 0, 0.34) 0%, rgba(169, 0, 0, 0.94) 50%, rgba(112, 0, 0, 1) 100%)",
-        }}
-      >
-        <div className="relative z-10 flex items-center gap-3 min-w-0">
-          <div className="w-1 h-9 rounded-full bg-[#FFC400] shrink-0" />
+    <div className="space-y-5">
+      {/* Simple, Ultra-Clean Single-Row Welcome & Action Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#EAE4DC]">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-1 h-10 rounded-full bg-[#A90000] shrink-0" />
           <div className="min-w-0">
-            <h2 className="text-base sm:text-lg font-extrabold tracking-tight leading-snug truncate">
-              Welcome back, {user ? t(`role_${user.primary_role_code}`) : "Admin"}
-            </h2>
-            <p className="text-[11px] sm:text-xs text-white/88 leading-tight truncate">
-              {subtitle}
+            <h1 className="text-lg sm:text-xl font-bold text-[#1C1815] tracking-tight truncate">
+              {title}
+            </h1>
+            <p className="text-xs text-[#6E655D] truncate mt-0.5">
+              Welcome back, <span className="font-semibold text-[#3B332D]">{user ? user.full_name : "Admin"}</span> · {subtitle}
             </p>
           </div>
         </div>
-
-        {/* Compact official TVK Flag badge (exact 3:2 ratio) */}
-        {bannerFlag !== "hidden" && (
-          <div className="hidden sm:flex items-center justify-end shrink-0 relative z-10">
-            <div className="w-16 md:w-20 aspect-[3/2] rounded-lg overflow-hidden border border-[#FFC400]/80 shadow-md bg-[#A90000]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={bannerFlag === "jpg" ? "/tvk-flag.jpg" : "/tvk-flag.png"}
-                alt="TVK Official Flag"
-                className="w-full h-full object-contain block select-none"
-                draggable={false}
-                onError={() => setBannerFlag((p) => (p === "jpg" ? "png" : "hidden"))}
-              />
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Dashboard Title & Quick Action Toolbar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <BarChart3 className="h-5 w-5 text-[#A90000]" />
-          <h1 className="text-lg sm:text-xl font-extrabold text-[#1F1A17] tracking-tight">{title}</h1>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <Link href="/petitions">
-            <Button variant="outline" size="sm" className="rounded-xl border-[#E0D6C9] text-[#3B332D] hover:border-[#A90000] hover:text-[#A90000]">
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-xl border-[#E2DBD1] text-[#3B332D] hover:bg-white hover:border-[#A90000] hover:text-[#A90000]"
+            >
               {t("navPetitions")}
             </Button>
           </Link>
           {canRegister && (
             <Link href="/petitions/new">
-              <Button variant="primary" size="sm" className="rounded-xl shadow-[0_4px_12px_rgba(169,0,0,0.28)]">
+              <Button variant="primary" size="sm" className="rounded-xl bg-[#A90000] hover:bg-[#8A0000]">
                 <FilePlus2 className="h-4 w-4" />
                 {t("navRegisterPetition")}
               </Button>
@@ -119,70 +91,70 @@ export function RoleDashboardView({
         </div>
       </div>
 
-      {/* 10 Executive Dynamic DB-Backed KPI Cards (5 × 2 grid on desktop) */}
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-3.5">
-        <StatCard label={t("kpiTotal")} value={k.total} sublabel={k.total > 0 ? "Live" : undefined} icon={<FileText className="h-5 w-5" />} accent="red" onClick={() => router.push("/petitions")} />
-        <StatCard label={t("kpiReceived")} value={k.received} sublabel={pctOf(k.received)} icon={<Inbox className="h-5 w-5" />} accent="blue" onClick={() => router.push("/petitions?status=RECEIVED,UNDER_REVIEW")} />
-        <StatCard label={t("kpiAssignedMember")} value={k.assigned_to_party_member} sublabel={pctOf(k.assigned_to_party_member)} icon={<UserCheck className="h-5 w-5" />} accent="gold" onClick={() => router.push("/petitions?status=ASSIGNED_TO_PARTY_MEMBER,FIELD_VERIFICATION")} />
-        <StatCard label={t("kpiForwarded")} value={k.forwarded_to_department} sublabel={pctOf(k.forwarded_to_department)} icon={<Send className="h-5 w-5" />} accent="purple" onClick={() => router.push("/petitions?status=FORWARDED_TO_DEPARTMENT")} />
-        <StatCard label={t("kpiInProgress")} value={k.in_progress} sublabel={pctOf(k.in_progress)} icon={<Clock className="h-5 w-5" />} accent="orange" onClick={() => router.push("/petitions?status=IN_PROGRESS,ACTION_TAKEN,RESOLUTION_REVIEW")} />
-        <StatCard label={t("kpiResolved")} value={k.resolved} sublabel={pctOf(k.resolved)} icon={<CheckCircle2 className="h-5 w-5" />} accent="green" onClick={() => router.push("/petitions?status=RESOLVED")} />
-        <StatCard label={t("kpiRejected")} value={k.rejected} sublabel={pctOf(k.rejected)} icon={<XCircle className="h-5 w-5" />} accent="gray" onClick={() => router.push("/petitions?status=REJECTED")} />
-        <StatCard label={t("kpiOverdue")} value={k.overdue} sublabel={k.overdue > 0 ? "SLA" : undefined} icon={<AlertTriangle className="h-5 w-5" />} accent="red" onClick={() => router.push("/petitions?overdue=true")} />
-        <StatCard label={t("kpiPendingDept")} value={k.pending_with_departments} sublabel={pctOf(k.pending_with_departments)} icon={<Building2 className="h-5 w-5" />} accent="gold" />
-        <StatCard label={t("kpiResolutionRate")} value={`${k.resolution_rate}%`} icon={<TrendingUp className="h-5 w-5" />} accent="green" />
+      {/* 10 Crisp Executive KPI Cards (5 × 2 grid) */}
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3.5">
+        <StatCard label={t("kpiTotal")} value={k.total} sublabel={k.total > 0 ? "Live" : undefined} icon={<FileText className="h-[18px] w-[18px]" />} accent="red" onClick={() => router.push("/petitions")} />
+        <StatCard label={t("kpiReceived")} value={k.received} sublabel={pctOf(k.received)} icon={<Inbox className="h-[18px] w-[18px]" />} accent="blue" onClick={() => router.push("/petitions?status=RECEIVED,UNDER_REVIEW")} />
+        <StatCard label={t("kpiAssignedMember")} value={k.assigned_to_party_member} sublabel={pctOf(k.assigned_to_party_member)} icon={<UserCheck className="h-[18px] w-[18px]" />} accent="gold" onClick={() => router.push("/petitions?status=ASSIGNED_TO_PARTY_MEMBER,FIELD_VERIFICATION")} />
+        <StatCard label={t("kpiForwarded")} value={k.forwarded_to_department} sublabel={pctOf(k.forwarded_to_department)} icon={<Send className="h-[18px] w-[18px]" />} accent="purple" onClick={() => router.push("/petitions?status=FORWARDED_TO_DEPARTMENT")} />
+        <StatCard label={t("kpiInProgress")} value={k.in_progress} sublabel={pctOf(k.in_progress)} icon={<Clock className="h-[18px] w-[18px]" />} accent="orange" onClick={() => router.push("/petitions?status=IN_PROGRESS,ACTION_TAKEN,RESOLUTION_REVIEW")} />
+        <StatCard label={t("kpiResolved")} value={k.resolved} sublabel={pctOf(k.resolved)} icon={<CheckCircle2 className="h-[18px] w-[18px]" />} accent="green" onClick={() => router.push("/petitions?status=RESOLVED")} />
+        <StatCard label={t("kpiRejected")} value={k.rejected} sublabel={pctOf(k.rejected)} icon={<XCircle className="h-[18px] w-[18px]" />} accent="gray" onClick={() => router.push("/petitions?status=REJECTED")} />
+        <StatCard label={t("kpiOverdue")} value={k.overdue} sublabel={k.overdue > 0 ? "SLA" : undefined} icon={<AlertTriangle className="h-[18px] w-[18px]" />} accent="red" onClick={() => router.push("/petitions?overdue=true")} />
+        <StatCard label={t("kpiPendingDept")} value={k.pending_with_departments} sublabel={pctOf(k.pending_with_departments)} icon={<Building2 className="h-[18px] w-[18px]" />} accent="gold" />
+        <StatCard label={t("kpiResolutionRate")} value={`${k.resolution_rate}%`} icon={<TrendingUp className="h-[18px] w-[18px]" />} accent="green" />
       </div>
 
       {/* Charts & Scorecard */}
       {showAllAdminCharts && <DashboardCharts data={data} />}
 
-      {/* Bottom Row: Overdue Escalations Table + Recent Activity Feed */}
+      {/* Bottom Row: Overdue Escalations + Recent Activity */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
         <Card className="xl:col-span-7 overflow-hidden">
           <CardHeader>
             <div className="flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 text-[#A90000]" />
-              <h3 className="text-sm font-bold text-[#1F1A17]">Overdue Escalations</h3>
+              <h3 className="text-sm font-bold text-[#1C1815]">Overdue Escalations</h3>
             </div>
             <Link
               href="/petitions?overdue=true"
-              className="text-xs font-bold text-[#A90000] border border-[#E6D9CD] rounded-full px-3 py-1 hover:bg-[#FAF7F2] inline-flex items-center gap-1 transition"
+              className="text-xs font-semibold text-[#A90000] border border-[#EAE2D8] rounded-full px-3 py-1 hover:bg-[#FAF7F2] inline-flex items-center gap-1 transition"
             >
               View All <ArrowRight className="h-3 w-3" />
             </Link>
           </CardHeader>
           {data.overdue_escalations.length === 0 ? (
-            <p className="text-xs text-tvk-muted p-8 text-center">No overdue petitions — SLA compliance is on track.</p>
+            <p className="text-xs text-[#7B726A] p-8 text-center">No overdue petitions — SLA compliance is on track.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
-                <thead className="bg-[#FAF7F2] text-[#6E655E] border-b border-[#EFE8DE]">
+                <thead className="bg-[#FAF8F5] text-[#6E655D] border-b border-[#EFEAE2]">
                   <tr>
-                    <th className="text-left px-4 py-2.5 font-bold">Petition ID</th>
-                    <th className="text-left px-3 py-2.5 font-bold">Subject</th>
-                    <th className="text-left px-3 py-2.5 font-bold">Department</th>
-                    <th className="text-center px-3 py-2.5 font-bold">SLA Status</th>
-                    <th className="text-right px-4 py-2.5 font-bold">Priority</th>
+                    <th className="text-left px-4 py-2.5 font-semibold">Petition ID</th>
+                    <th className="text-left px-3 py-2.5 font-semibold">Subject</th>
+                    <th className="text-left px-3 py-2.5 font-semibold">Department</th>
+                    <th className="text-center px-3 py-2.5 font-semibold">SLA Status</th>
+                    <th className="text-right px-4 py-2.5 font-semibold">Priority</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F1EBE2]">
+                <tbody className="divide-y divide-[#F3EDE5]">
                   {data.overdue_escalations.map((item) => {
                     const sla = getSlaRemaining(item.due_date, true);
                     return (
-                      <tr key={item.id} className="hover:bg-[#FFF5F5]/60 transition">
+                      <tr key={item.id} className="hover:bg-[#FFF9F9] transition">
                         <td className="px-4 py-3 whitespace-nowrap">
                           <Link href={`/petitions/${item.id}`} className="font-bold text-[#A90000] hover:underline">
                             {item.reference_no}
                           </Link>
                         </td>
                         <td className="px-3 py-3 max-w-[200px]">
-                          <p className="font-semibold text-[#2A2420] truncate">{item.subject}</p>
+                          <p className="font-medium text-[#2A2420] truncate">{item.subject}</p>
                         </td>
-                        <td className="px-3 py-3 whitespace-nowrap text-[#6E655E]">
+                        <td className="px-3 py-3 whitespace-nowrap text-[#6E655D]">
                           {item.department_name || "—"}
                         </td>
                         <td className="px-3 py-3 text-center whitespace-nowrap">
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#FDECEC] text-[#B42318] border border-[#F5C7C7] text-[10.5px] font-bold">
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#FEF2F2] text-[#B42318] border border-[#FECACA] text-[10.5px] font-semibold">
                             {sla.label}
                           </span>
                         </td>
@@ -202,20 +174,20 @@ export function RoleDashboardView({
           <CardHeader>
             <div className="flex items-center gap-2">
               <Clock className="h-4 w-4 text-[#A90000]" />
-              <h3 className="text-sm font-bold text-[#1F1A17]">Recent Activity</h3>
+              <h3 className="text-sm font-bold text-[#1C1815]">Recent Activity</h3>
             </div>
             <Link
               href="/petitions"
-              className="text-xs font-bold text-[#A90000] border border-[#E6D9CD] rounded-full px-3 py-1 hover:bg-[#FAF7F2] inline-flex items-center gap-1 transition"
+              className="text-xs font-semibold text-[#A90000] border border-[#EAE2D8] rounded-full px-3 py-1 hover:bg-[#FAF7F2] inline-flex items-center gap-1 transition"
             >
               View All <ArrowRight className="h-3 w-3" />
             </Link>
           </CardHeader>
           <CardContent className="p-0">
             {data.recent_petitions.length === 0 ? (
-              <p className="text-xs text-tvk-muted p-8 text-center">No recent petitions yet.</p>
+              <p className="text-xs text-[#7B726A] p-8 text-center">No recent petitions yet.</p>
             ) : (
-              <div className="divide-y divide-[#F1EBE2]">
+              <div className="divide-y divide-[#F3EDE5]">
                 {data.recent_petitions.slice(0, 6).map((item) => {
                   const isResolved = item.status === "RESOLVED";
                   const isField = item.status === "FIELD_VERIFICATION" || item.status === "ASSIGNED_TO_PARTY_MEMBER";
@@ -223,12 +195,12 @@ export function RoleDashboardView({
                     <Link
                       key={item.id}
                       href={`/petitions/${item.id}`}
-                      className="flex items-start gap-3 px-5 py-3.5 hover:bg-[#FAF7F2]/80 transition"
+                      className="flex items-start gap-3 px-5 py-3.5 hover:bg-[#FAF8F5] transition"
                     >
                       <div
                         className={`h-8 w-8 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
                           isResolved
-                            ? "bg-[#ECFDF3] text-[#059669]"
+                            ? "bg-[#ECFDF5] text-[#059669]"
                             : isField
                             ? "bg-[#F5F3FF] text-[#7C3AED]"
                             : "bg-[#EFF6FF] text-[#2563EB]"
@@ -243,7 +215,7 @@ export function RoleDashboardView({
                         )}
                       </div>
                       <div className="min-w-0 flex-1 text-xs">
-                        <p className="font-bold text-[#1F1A17] truncate">
+                        <p className="font-semibold text-[#1C1815] truncate">
                           {item.reference_no} — {item.subject}
                         </p>
                         <p className="text-[11px] text-[#7A7169] truncate mt-0.5">

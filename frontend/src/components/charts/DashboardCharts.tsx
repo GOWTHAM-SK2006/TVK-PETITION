@@ -59,19 +59,29 @@ export function DashboardCharts({ data }: { data: DashboardSummary }) {
             </select>
           </CardHeader>
           <CardContent className="h-72 pt-4">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={filteredWorkflow} margin={{ top: 8, right: 12, left: -16, bottom: 12 }} barGap={3}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#EFE9E0" vertical={false} />
-                <XAxis dataKey="department" tick={{ fontSize: 10.5, fill: "#5C544D" }} axisLine={false} tickLine={false} interval={0} angle={-10} textAnchor="end" height={42} />
-                <YAxis tick={{ fontSize: 11, fill: "#7A7169" }} axisLine={false} tickLine={false} allowDecimals={false} />
-                <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #EBE3D8", fontSize: 12 }} />
-                <Legend wrapperStyle={{ fontSize: 11, paddingTop: 6 }} iconType="square" />
-                <Bar dataKey="received" name="Received" fill="#A90000" radius={[4, 4, 0, 0]} maxBarSize={22} />
-                <Bar dataKey="in_progress" name="In Progress" fill="#FFC400" radius={[4, 4, 0, 0]} maxBarSize={22} />
-                <Bar dataKey="verification" name="Field Verification" fill="#7C3AED" radius={[4, 4, 0, 0]} maxBarSize={22} />
-                <Bar dataKey="resolved" name="Resolved" fill="#059669" radius={[4, 4, 0, 0]} maxBarSize={22} />
-              </BarChart>
-            </ResponsiveContainer>
+            {filteredWorkflow.length === 0 ? (
+              <div className="h-full flex flex-col items-center justify-center text-center px-4">
+                <div className="h-11 w-11 rounded-2xl bg-[#FAF7F2] border border-[#EDE7DF] flex items-center justify-center text-[#9A9087] mb-2.5">
+                  <BarChart3 className="h-5 w-5" />
+                </div>
+                <p className="text-xs font-semibold text-[#3B332D]">No workflow data yet</p>
+                <p className="text-[11px] text-[#8A8178] mt-0.5">Register petitions to populate department status charts.</p>
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={filteredWorkflow} margin={{ top: 8, right: 12, left: -16, bottom: 12 }} barGap={3}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#EFE9E0" vertical={false} />
+                  <XAxis dataKey="department" tick={{ fontSize: 10.5, fill: "#5C544D" }} axisLine={false} tickLine={false} interval={0} angle={-10} textAnchor="end" height={42} />
+                  <YAxis tick={{ fontSize: 11, fill: "#7A7169" }} axisLine={false} tickLine={false} allowDecimals={false} />
+                  <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #EBE3D8", fontSize: 12 }} />
+                  <Legend wrapperStyle={{ fontSize: 11, paddingTop: 6 }} iconType="square" />
+                  <Bar dataKey="received" name="Received" fill="#A90000" radius={[4, 4, 0, 0]} maxBarSize={22} />
+                  <Bar dataKey="in_progress" name="In Progress" fill="#FFC400" radius={[4, 4, 0, 0]} maxBarSize={22} />
+                  <Bar dataKey="verification" name="Field Verification" fill="#7C3AED" radius={[4, 4, 0, 0]} maxBarSize={22} />
+                  <Bar dataKey="resolved" name="Resolved" fill="#059669" radius={[4, 4, 0, 0]} maxBarSize={22} />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
           </CardContent>
         </Card>
 

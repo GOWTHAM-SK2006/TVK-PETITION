@@ -84,7 +84,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   if (loading || !user) {
     return (
-      <div className="min-h-screen bg-[#FAF7F2] flex items-center justify-center">
+      <div className="min-h-screen bg-[#F8F6F2] flex items-center justify-center">
         <LoadingState message={t("loading")} />
       </div>
     );
@@ -93,7 +93,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const visibleNav = NAV_ITEMS.filter((item) => item.roles.includes(user.primary_role_code));
 
   const renderSidebarLinks = () => (
-    <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+    <nav className="flex-1 overflow-y-auto px-3 py-3.5 space-y-0.5">
       {visibleNav.map((item) => {
         const Icon = item.icon;
         const targetHref = item.href === "/dashboard" ? ROLE_DASHBOARD_PATH[user.primary_role_code] : item.href;
@@ -107,16 +107,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             href={targetHref}
             onClick={() => setSidebarOpen(false)}
             className={cn(
-              "group flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13.5px] font-semibold transition-all duration-150",
+              "group flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] font-medium transition-all duration-150",
               active
-                ? "bg-gradient-to-r from-[#A90000] to-[#8C0000] text-white shadow-[0_6px_16px_rgba(169,0,0,0.28)]"
-                : "text-[#3B332D] hover:bg-[#F5EFE7] hover:text-[#A90000]"
+                ? "bg-[#A90000] text-white font-semibold shadow-[0_2px_8px_rgba(169,0,0,0.22)]"
+                : "text-[#3E3732] hover:bg-[#F5F0E9] hover:text-[#A90000]"
             )}
           >
-            <Icon className={cn("h-4 w-4 shrink-0 transition-colors", active ? "text-[#FFC400]" : "text-[#6D635B] group-hover:text-[#A90000]")} />
+            <Icon
+              className={cn(
+                "h-4 w-4 shrink-0 transition-colors",
+                active ? "text-[#FFC400]" : "text-[#766D65] group-hover:text-[#A90000]"
+              )}
+            />
             <span className="truncate">{t(item.labelKey)}</span>
             {item.href === "/notifications" && unreadCount > 0 && (
-              <span className={cn("ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full", active ? "bg-[#FFC400] text-[#7A0000]" : "bg-[#A90000] text-white")}>
+              <span
+                className={cn(
+                  "ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full",
+                  active ? "bg-[#FFC400] text-[#7A0000]" : "bg-[#A90000] text-white"
+                )}
+              >
                 {unreadCount}
               </span>
             )}
@@ -135,34 +145,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     .toUpperCase();
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] flex flex-col">
-      {/* Official TVK Crimson Header with flowing golden wave ribbon */}
-      <header className="sticky top-0 z-40 h-16 bg-gradient-to-r from-[#870000] via-[#A90000] to-[#820000] text-white border-b-[3px] border-[#FFC400] shadow-[0_6px_22px_rgba(88,0,0,0.24)] flex items-center justify-between px-3 sm:px-5 lg:px-6 overflow-hidden print:hidden">
-        {/* Decorative golden/crimson sweeping ribbon behind header */}
-        <svg
-          className="pointer-events-none hidden md:block absolute inset-y-0 left-[44%] h-full w-[260px] opacity-90"
-          viewBox="0 0 260 64"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <path d="M0,64 C60,64 115,40 165,0 L215,0 C155,48 100,64 25,64 Z" fill="#FFC400" opacity="0.88" />
-          <path d="M35,64 C110,64 168,38 228,0 L260,0 L260,64 Z" fill="#6F0000" opacity="0.55" />
-        </svg>
-
-        <div className="relative z-10 flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+    <div className="min-h-screen bg-[#F8F6F2] flex flex-col">
+      {/* Ultra-Clean Crimson Header with Subtle 2px Golden Hairline */}
+      <header className="sticky top-0 z-40 h-[60px] bg-[#9E0000] text-white border-b-2 border-[#FFC400]/85 shadow-[0_2px_10px_rgba(60,0,0,0.14)] flex items-center justify-between px-4 lg:px-6 print:hidden">
+        <div className="flex items-center gap-3 min-w-0">
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="lg:hidden p-2 rounded-lg hover:bg-white/15 shrink-0"
+            className="lg:hidden p-1.5 rounded-lg hover:bg-white/15 shrink-0 transition"
             aria-label="Toggle Menu"
           >
             {sidebarOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
-          <Link href={ROLE_DASHBOARD_PATH[user.primary_role_code]} className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <BrandMark size="sm" className="rounded-lg border border-[#FFC400]/70 shadow-md" />
+          <Link href={ROLE_DASHBOARD_PATH[user.primary_role_code]} className="flex items-center gap-3 min-w-0">
+            <BrandMark size="sm" className="rounded-md border border-[#FFC400]/55 shadow-sm" />
             <div className="leading-tight min-w-0">
-              <p className="text-sm sm:text-[17px] font-extrabold tracking-tight truncate">{t("appName")}</p>
-              <p className="text-[10.5px] text-[#FFC400] font-bold leading-none hidden sm:block">மக்கள் சேவை</p>
-              <p className="text-[9.5px] text-white/80 font-medium hidden md:block truncate">{t("appSubtitle")}</p>
+              <div className="flex items-center gap-2">
+                <p className="text-[15px] font-bold tracking-tight truncate">{t("appName")}</p>
+                <span className="hidden sm:inline text-[11px] font-semibold text-[#FFC400]/95">
+                  மக்கள் சேவை
+                </span>
+              </div>
+              <p className="text-[10px] text-white/75 font-normal hidden md:block truncate">
+                {t("appSubtitle")}
+              </p>
             </div>
           </Link>
           {demoMode && (
@@ -172,13 +177,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           )}
         </div>
 
-        <div className="relative z-10 flex items-center gap-1.5 sm:gap-3 shrink-0">
-          {/* Development-only DEMO Role Switcher */}
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
           {demoMode && (
             <select
               value={user.primary_role_code}
               onChange={(e) => demoSwitchRole(e.target.value as RoleCode)}
-              className="hidden xl:block bg-black/20 border border-white/25 text-white text-xs rounded-lg px-2.5 py-1.5 focus:outline-none"
+              className="hidden xl:block bg-white/10 border border-white/20 text-white text-xs rounded-lg px-2.5 py-1 focus:outline-none"
               title="DEV/DEMO Mode Role Switcher (disabled in production)"
             >
               {(["SUPER_ADMIN", "MINISTER", "DISTRICT_COORDINATOR", "PARTY_MEMBER", "DEPARTMENT_OFFICER"] as RoleCode[]).map((r) => (
@@ -189,47 +193,41 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </select>
           )}
 
-          {/* Pill Language Toggle */}
           <button
             onClick={toggleLang}
-            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-black/20 hover:bg-black/30 border border-white/30 text-xs font-semibold transition backdrop-blur-sm"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-medium transition"
           >
             <Globe className="h-3.5 w-3.5 text-[#FFC400]" />
             <span>{lang === "en" ? "தமிழ்" : "EN"}</span>
-            <ChevronDown className="hidden sm:block h-3 w-3 opacity-80" />
+            <ChevronDown className="hidden sm:block h-3 w-3 opacity-75" />
           </button>
 
-          {/* Notification Bell */}
           <Link
             href="/notifications"
-            className="relative p-2 rounded-full hover:bg-white/15 transition"
+            className="relative p-2 rounded-lg hover:bg-white/15 transition"
             title={t("navNotifications")}
           >
-            <Bell className="h-[18px] w-[18px]" />
+            <Bell className="h-[17px] w-[17px]" />
             {unreadCount > 0 && (
-              <span className="absolute top-0.5 right-0.5 h-4 min-w-[16px] px-1 rounded-full bg-[#FFC400] text-[#7A0000] text-[10px] font-extrabold flex items-center justify-center shadow">
+              <span className="absolute top-1 right-1 h-3.5 min-w-[14px] px-1 rounded-full bg-[#FFC400] text-[#7A0000] text-[9px] font-extrabold flex items-center justify-center">
                 {unreadCount}
               </span>
             )}
           </Link>
 
-          {/* User Profile Pill */}
-          <Link href="/profile" className="hidden sm:flex items-center gap-2.5 pl-2.5 border-l border-white/25">
-            <div className="h-9 w-9 rounded-full bg-[#FFC400] text-[#7A0000] font-extrabold text-xs flex items-center justify-center shadow-sm border border-white/40">
+          <Link href="/profile" className="hidden sm:flex items-center gap-2.5 pl-2.5 ml-0.5 border-l border-white/20">
+            <div className="h-8 w-8 rounded-full bg-[#FFC400] text-[#6B0000] font-bold text-[11px] flex items-center justify-center">
               {initials}
             </div>
             <div className="text-left leading-tight">
-              <p className="text-xs font-bold truncate max-w-[140px]">{user.full_name}</p>
-              <p className="text-[10px] text-white/85 flex items-center gap-0.5">
-                {t(`role_${user.primary_role_code}`)}
-                <ChevronDown className="h-3 w-3 opacity-75" />
-              </p>
+              <p className="text-xs font-semibold truncate max-w-[130px]">{user.full_name}</p>
+              <p className="text-[10px] text-white/75">{t(`role_${user.primary_role_code}`)}</p>
             </div>
           </Link>
 
           <button
             onClick={logout}
-            className="p-2 rounded-full hover:bg-white/15 text-white transition"
+            className="p-2 rounded-lg hover:bg-white/15 text-white/90 hover:text-white transition"
             title={t("navLogout")}
           >
             <LogOut className="h-4 w-4" />
@@ -238,31 +236,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </header>
 
       <div className="flex flex-1 min-h-0">
-        {/* Desktop Warm-White Sidebar with Subtle Crimson/Gold Bottom Wave */}
-        <aside className="hidden lg:flex w-60 xl:w-64 bg-[#FDFBF8] border-r border-[#E8E0D5] flex-col shrink-0 sticky top-16 h-[calc(100vh-4rem)] overflow-hidden print:hidden">
+        {/* Clean Minimal White Sidebar */}
+        <aside className="hidden lg:flex w-60 bg-white border-r border-[#EAE4DC] flex-col shrink-0 sticky top-[60px] h-[calc(100vh-60px)] print:hidden">
           {renderSidebarLinks()}
-          <div className="relative pt-10 pb-2 px-4 overflow-hidden border-t border-[#EEE7DC]">
-            <svg
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-14 w-full"
-              viewBox="0 0 260 60"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <path d="M0,26 C75,6 160,42 260,18 L260,60 L0,60 Z" fill="#A90000" />
-              <path d="M0,32 C70,12 165,46 260,24 L260,29 C165,51 70,17 0,37 Z" fill="#FFC400" opacity="0.95" />
-            </svg>
-            <p className="relative z-10 text-[9.5px] font-semibold text-white/95 drop-shadow-sm">
-              TVK Makkal Sevai · Staff Portal
-            </p>
+          <div className="px-4 py-3 border-t border-[#F0EAE2] bg-[#FCFAF7]">
+            <div className="flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-emerald-500 shrink-0" />
+              <p className="text-[10.5px] font-medium text-[#6B6259] truncate">
+                TVK Makkal Sevai · Staff Portal
+              </p>
+            </div>
           </div>
         </aside>
 
         {/* Mobile Drawer Sidebar */}
         {sidebarOpen && (
           <div className="fixed inset-0 z-50 lg:hidden flex">
-            <div className="fixed inset-0 bg-black/45" onClick={() => setSidebarOpen(false)} />
-            <aside className="relative z-10 w-64 max-w-[82vw] bg-[#FDFBF8] h-full flex flex-col shadow-2xl">
-              <div className="px-4 py-3.5 bg-[#A90000] text-white border-b-2 border-[#FFC400] flex items-center justify-between">
+            <div className="fixed inset-0 bg-black/40 backdrop-blur-[1px]" onClick={() => setSidebarOpen(false)} />
+            <aside className="relative z-10 w-64 max-w-[82vw] bg-white h-full flex flex-col shadow-2xl">
+              <div className="px-4 py-3.5 bg-[#9E0000] text-white border-b-2 border-[#FFC400]/80 flex items-center justify-between">
                 <span className="font-bold text-sm">{t("appName")}</span>
                 <button onClick={() => setSidebarOpen(false)}>
                   <X className="h-5 w-5" />
@@ -273,9 +265,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         )}
 
-        {/* Main Executive Content Surface (4K ready) */}
-        <main className="flex-1 min-w-0 p-3.5 sm:p-5 lg:p-6 max-w-[1920px] w-full mx-auto">
-          {/* Official Print Letterhead */}
+        {/* Main 4K-Crisp Workspace Canvas */}
+        <main className="flex-1 min-w-0 p-4 sm:p-5 lg:p-6 max-w-[1920px] w-full mx-auto">
           <div className="hidden print:flex items-center gap-4 pb-4 mb-5 border-b-2 border-[#A90000]">
             <BrandMark size="md" />
             <div>
