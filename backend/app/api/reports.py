@@ -16,6 +16,7 @@ from app.models.petition import AuditLog, Escalation, Petition
 from app.schemas.departments import SLAConfigUpdate
 from app.schemas.petitions import EscalationCreate
 from app.services.export_service import generate_csv_bytes, generate_excel_bytes, generate_pdf_bytes
+from app.services.seed_service import clear_demo_dataset, seed_demo_dataset
 from app.services.workflow_service import create_notification
 
 router = APIRouter(tags=["Reports, SLA & Audit"])
@@ -250,3 +251,22 @@ def update_setting(
     log_audit(db, action="SYSTEM_SETTING_UPDATED", entity_type="system_setting", user=admin, previous_value={"value": prev}, new_value={"value": row.value}, request=request)
     db.commit()
     return {"key": row.key, "value": row.value}
+
+
+# ---------------- DEMO DATA MANAGEMENT (SUPER ADMIN ONLY) ----------------
+@router.post("/admin/seed-demo")
+def trigger_seed_demo(
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_roles([ROLE_SUPER_ADMIN])),
+):
+    """Imports clearly labeled [DEMO] sample data for testing/preview."""
+    return seed_demo_dataset(db, actor=admin)
+
+
+@router.delete("/admin/clear-demo")
+def trigger_clear_demo(
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_roles([ROLE_SUPER_ADMIN])),
+):
+    """Deletes ONLY is_demo=True records, leaving real operational data untouched."""
+    return clear_demo_dataset(db, actor=admin)

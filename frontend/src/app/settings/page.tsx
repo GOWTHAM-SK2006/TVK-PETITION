@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Clock, Settings } from "lucide-react";
+import { Clock, Database, Settings, Trash2 } from "lucide-react";
 import { api, getApiErrorMessage } from "@/lib/api";
 import { useLanguage } from "@/lib/i18n";
 import { AppShell } from "@/components/layout/AppShell";
@@ -23,7 +23,38 @@ export default function SettingsPage() {
   const [slas, setSlas] = useState<SlaConfig[]>([]);
   const [settings, setSettings] = useState<Array<{ key: string; value: unknown; category: string; description?: string }>>([]);
   const [loading, setLoading] = useState(true);
+  const [demoBusy, setDemoBusy] = useState<"seed" | "clear" | null>(null);
   const [toast, setToast] = useState<{ msg: string; type: "success" | "error" } | null>(null);
+
+  const handleSeedDemo = async () => {
+    setDemoBusy("seed");
+    try {
+      const res = await api.post("/admin/seed-demo");
+      setToast({
+        msg:
+          res.data?.status === "already_loaded"
+            ? `Demo data already loaded (${res.data.demo_petitions} petitions).`
+            : `Imported ${res.data.demo_petitions_created} professional [DEMO] petitions!`,
+        type: "success",
+      });
+    } catch (err) {
+      setToast({ msg: getApiErrorMessage(err), type: "error" });
+    } finally {
+      setDemoBusy(null);
+    }
+  };
+
+  const handleClearDemo = async () => {
+    setDemoBusy("clear");
+    try {
+      const res = await api.delete("/admin/clear-demo");
+      setToast({ msg: `Cleared ${res.data.demo_petitions_removed} [DEMO] petition(s).`, type: "success" });
+    } catch (err) {
+      setToast({ msg: getApiErrorMessage(err), type: "error" });
+    } finally {
+      setDemoBusy(null);
+    }
+  };
 
   const load = async () => {
     setLoading(true);
@@ -100,6 +131,23 @@ export default function SettingsPage() {
                     <Button size="sm" onClick={() => saveSla(cfg)}>Update</Button>
                   </div>
                 ))}
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader><h2 className="text-sm font-bold text-tvk-red flex items-center gap-2"><Database className="h-4 w-4" /> Sample Demo Data Management</h2></CardHeader>
+              <CardContent className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
+                <p className="text-tvk-muted max-w-xl">
+                  Import 36 clearly labeled <strong>[DEMO]</strong> petitions across 8 Tamil Nadu districts, 6 departments, 6 months of trends, assignments, field verification reports, action-taken reports, and escalations for preview/testing. Real records are never affected when clearing demo data.
+                </p>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <Button variant="gold" size="sm" loading={demoBusy === "seed"} onClick={handleSeedDemo}>
+                    <Database className="h-3.5 w-3.5" /> Load Demo Data
+                  </Button>
+                  <Button variant="outline" size="sm" loading={demoBusy === "clear"} onClick={handleClearDemo}>
+                    <Trash2 className="h-3.5 w-3.5" /> Clear Demo Data
+                  </Button>
+                </div>
               </CardContent>
             </Card>
 

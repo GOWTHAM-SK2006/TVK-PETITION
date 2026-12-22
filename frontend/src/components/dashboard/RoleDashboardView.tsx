@@ -9,6 +9,7 @@ import {
   Building2,
   CheckCircle2,
   Clock,
+  Database,
   FilePlus2,
   FileText,
   Inbox,
@@ -17,7 +18,7 @@ import {
   UserCheck,
   XCircle,
 } from "lucide-react";
-import { api } from "@/lib/api";
+import { api, getApiErrorMessage } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useLanguage } from "@/lib/i18n";
 import { formatDate, getSlaRemaining } from "@/lib/utils";
@@ -25,7 +26,7 @@ import { DashboardSummary } from "@/types";
 import { DashboardCharts } from "@/components/charts/DashboardCharts";
 import { PriorityBadge } from "@/components/petitions/BadgesAndStepper";
 import { Button } from "@/components/ui/Button";
-import { LoadingState } from "@/components/ui/Feedback";
+import { LoadingState, Toast } from "@/components/ui/Feedback";
 import { Card, CardContent, CardHeader, StatCard } from "@/components/ui/Primitives";
 
 export function RoleDashboardView({
@@ -42,13 +43,34 @@ export function RoleDashboardView({
   const router = useRouter();
   const [data, setData] = useState<DashboardSummary | null>(null);
   const [loading, setLoading] = useState(true);
+  const [seeding, setSeeding] = useState(false);
+  const [toast, setToast] = useState<{ msg: string; type: "success" | "error" } | null>(null);
 
-  useEffect(() => {
+  const loadDashboard = () => {
+    setLoading(true);
     api
       .get<DashboardSummary>("/dashboard/summary")
       .then((res) => setData(res.data))
       .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    loadDashboard();
   }, []);
+
+  const handleLoadDemo = async () => {
+    setSeeding(true);
+    try {
+      const res = await api.post("/admin/seed-demo");
+      const count = res.data?.demo_petitions_created ?? res.data?.demo_petitions ?? 0;
+      setToast({ msg: `Loaded ${count} professional [DEMO] petitions successfully!`, type: "success" });
+      loadDashboard();
+    } catch (err) {
+      setToast({ msg: getApiErrorMessage(err), type: "error" });
+    } finally {
+      setSeeding(false);
+    }
+  };
 
   if (loading || !data) return <LoadingState message={t("loading")} />;
   const k = data.kpis;
@@ -71,6 +93,18 @@ export function RoleDashboardView({
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {user?.primary_role_code === "SUPER_ADMIN" && k.total === 0 && (
+            <Button
+              variant="gold"
+              size="sm"
+              loading={seeding}
+              onClick={handleLoadDemo}
+              className="rounded-xl"
+            >
+              <Database className="h-4 w-4" />
+              Load Demo Data
+            </Button>
+          )}
           <Link href="/petitions">
             <Button
               variant="outline"
@@ -233,6 +267,7 @@ export function RoleDashboardView({
           </CardContent>
         </Card>
       </div>
+      {toast && <Toast message={toast.msg} type={toast.type} onClose={() => setToast(null)} />}
     </div>
   );
 }
