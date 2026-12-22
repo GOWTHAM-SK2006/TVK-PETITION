@@ -14,15 +14,21 @@ class Settings(BaseSettings):
 
     DATABASE_URL: str = ""
 
+    # Standard libpq / Railway PG* variables (PGDATABASE, PGHOST, PGPASSWORD, PGPORT, PGUSER)
+    PGDATABASE: str = ""
+    PGHOST: str = ""
+    PGPASSWORD: str = ""
+    PGPORT: str = ""
+    PGUSER: str = ""
+
     # Standard DB variables (DB_*)
     DB_HOST: str = ""
-    DB_PORT: str = "5432"
-    DB_NAME: str = "postgres"
-    DB_USER: str = "postgres"
+    DB_PORT: str = ""
+    DB_NAME: str = ""
+    DB_USER: str = ""
     DB_PASSWORD: str = ""
 
-    # Exact 5 Supabase/Railway variables supported directly out of the box:
-    # `database`, `host`, `password`, `PORT`, `user`
+    # Lowercase fallback variables (database, host, password, PORT, user)
     database: str = ""
     host: str = ""
     user: str = ""
@@ -72,12 +78,12 @@ class Settings(BaseSettings):
                         raw = f"{scheme}://{quote_plus(u)}:{quote_plus(p)}@{hostport}{path}"
             return raw
 
-        # Support BOTH DB_* and lowercase `host`/`user`/`password`/`database`/`PORT`
-        db_host = (self.DB_HOST or self.host).strip()
-        db_user = (self.DB_USER or self.user or "postgres").strip()
-        db_pass = self.DB_PASSWORD or self.password
-        db_name = (self.DB_NAME if self.DB_HOST else (self.database or self.DB_NAME or "postgres")).strip()
-        db_port = self.DB_PORT.strip() if self.DB_PORT else ""
+        # Priority: PG* (Railway/libpq standard) -> DB_* -> lowercase host/user/password/database/PORT
+        db_host = (self.PGHOST or self.DB_HOST or self.host).strip()
+        db_user = (self.PGUSER or self.DB_USER or self.user or "postgres").strip()
+        db_pass = self.PGPASSWORD or self.DB_PASSWORD or self.password
+        db_name = (self.PGDATABASE or self.DB_NAME or self.database or "postgres").strip()
+        db_port = (self.PGPORT or self.DB_PORT).strip()
         if not db_port and self.PORT in {"5432", "6543"}:
             db_port = self.PORT
         if not db_port:
